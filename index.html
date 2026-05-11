@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Management System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary-color: #2a9d8f;
+            --secondary-color: #264653;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+            --danger-color: #e76f51;
+            --success-color: #2a9d8f;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: var(--dark-color);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background-color: white;
+            box-shadow: var(--box-shadow);
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--primary-color);
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .logo i {
+            font-size: 1.8rem;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 20px;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: var(--dark-color);
+            font-weight: 500;
+            padding: 8px 12px;
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+        }
+
+        nav a:hover, nav a.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        main {
+            min-height: calc(100vh - 140px);
+            padding: 30px 0;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .page-title {
+            margin-bottom: 25px;
+            color: var(--secondary-color);
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .page-title i {
+            color: var(--primary-color);
+        }
+
+        /* Dashboard Styles */
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 25px;
+            box-shadow: var(--box-shadow);
+            transition: var(--transition);
+            text-align: center;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-icon {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+
+        .card-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--secondary-color);
+            margin-bottom: 10px;
+        }
+
+        .card-label {
+            color: #666;
+            font-size: 1rem;
+        }
+
+        .dashboard-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 40px;
+        }
+
+        .action-btn {
+            background-color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            padding: 25px 15px;
+            box-shadow: var(--box-shadow);
+            transition: var(--transition);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            color: var(--dark-color);
+            text-decoration: none;
+            font-size: 1rem;
+        }
+
+        .action-btn:hover {
+            background-color: var(--primary-color);
+            color: white;
+            transform: translateY(-3px);
+        }
+
+        .action-btn i {
+            font-size: 2.2rem;
+        }
+
+        /* Form Styles */
+        .form-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 30px;
+            box-shadow: var(--box-shadow);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--secondary-color);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-color);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(42, 157, 143, 0.2);
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #21867a;
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #5a6268;
+        }
+
+        .btn-danger {
+            background-color: var(--danger-color);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #d65c3e;
+        }
+
+        .btn-success {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #21867a;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        /* Table Styles */
+        .table-container {
+            overflow-x: auto;
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+
+        th {
+            background-color: var(--secondary-color);
+            color: white;
+            text-align: left;
+            padding: 15px;
+            font-weight: 500;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:hover {
+            background-color: #f9f9f9;
+        }
+
+        .actions-cell {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* Alert Styles */
+        .alert {
+            padding: 15px;
+            border-radius: var(--border-radius);
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--secondary-color);
+            color: white;
+            text-align: center;
+            padding: 20px 0;
+            margin-top: 40px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-container {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            nav ul {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .dashboard-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-actions {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="header-container">
+            <div class="logo">
+                <i class="fas fa-hospital-alt"></i>
+                <span>MedCare Hospital</span>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#" class="nav-link active" data-page="dashboard">Dashboard</a></li>
+                    <li><a href="#" class="nav-link" data-page="add-patient">Add Patient</a></li>
+                    <li><a href="#" class="nav-link" data-page="view-patients">View Patients</a></li>
+                    <li><a href="#" class="nav-link" data-page="add-appointment">Add Appointment</a></li>
+                    <li><a href="#" class="nav-link" data-page="view-appointments">View Appointments</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+        <!-- Alert Container -->
+        <div id="alert-container"></div>
+
+        <!-- Dashboard Page -->
+        <section id="dashboard" class="page active">
+            <h2 class="page-title"><i class="fas fa-tachometer-alt"></i> Dashboard</h2>
+            
+            <div class="dashboard-cards">
+                <div class="card">
+                    <div class="card-icon">
+                        <i class="fas fa-user-injured"></i>
+                    </div>
+                    <div class="card-value" id="total-patients">0</div>
+                    <div class="card-label">Total Patients</div>
+                </div>
+                <div class="card">
+                    <div class="card-icon">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <div class="card-value" id="total-appointments">0</div>
+                    <div class="card-label">Total Appointments</div>
+                </div>
+            </div>
+
+            <div class="dashboard-actions">
+                <a href="#" class="action-btn nav-link" data-page="add-patient">
+                    <i class="fas fa-user-plus"></i>
+                    <span>Add Patient</span>
+                </a>
+                <a href="#" class="action-btn nav-link" data-page="add-appointment">
+                    <i class="fas fa-calendar-plus"></i>
+                    <span>Add Appointment</span>
+                </a>
+                <a href="#" class="action-btn nav-link" data-page="view-patients">
+                    <i class="fas fa-users"></i>
+                    <span>View Patients</span>
+                </a>
+                <a href="#" class="action-btn nav-link" data-page="view-appointments">
+                    <i class="fas fa-list-alt"></i>
+                    <span>View Appointments</span>
+                </a>
+            </div>
+        </section>
+
+        <!-- Add Patient Page -->
+        <section id="add-patient" class="page">
+            <h2 class="page-title"><i class="fas fa-user-plus"></i> Add New Patient</h2>
+            
+            <div class="form-container">
+                <form id="patient-form">
+                    <div class="form-group">
+                        <label for="patient-name">Full Name</label>
+                        <input type="text" id="patient-name" class="form-control" placeholder="Enter patient's full name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="patient-age">Age</label>
+                        <input type="number" id="patient-age" class="form-control" placeholder="Enter age" min="0" max="120" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="patient-gender">Gender</label>
+                        <select id="patient-gender" class="form-control" required>
+                            <option value="">Select Gender</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="patient-contact">Contact Number</label>
+                        <input type="tel" id="patient-contact" class="form-control" placeholder="Enter contact number" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="patient-disease">Disease/Condition</label>
+                        <input type="text" id="patient-disease" class="form-control" placeholder="Enter disease or medical condition" required>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Save Patient
+                        </button>
+                        <button type="button" class="btn btn-secondary nav-link" data-page="dashboard">
+                            <i class="fas fa-times"></i> Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- View Patients Page -->
+        <section id="view-patients" class="page">
+            <h2 class="page-title"><i class="fas fa-users"></i> View All Patients</h2>
+            
+            <div class="table-container">
+                <table id="patients-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Age</th>
+                            <th>Gender</th>
+                            <th>Contact</th>
+                            <th>Disease</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="patients-table-body">
+                        <!-- Patients will be loaded here via JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Add Appointment Page -->
+        <section id="add-appointment" class="page">
+            <h2 class="page-title"><i class="fas fa-calendar-plus"></i> Add New Appointment</h2>
+            
+            <div class="form-container">
+                <form id="appointment-form">
+                    <div class="form-group">
+                        <label for="appointment-patient">Patient Name</label>
+                        <select id="appointment-patient" class="form-control" required>
+                            <option value="">Select Patient</option>
+                            <!-- Patient options will be loaded via JavaScript -->
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="appointment-doctor">Doctor Name</label>
+                        <select id="appointment-doctor" class="form-control" required>
+                            <option value="">Select Doctor</option>
+                            <option value="Dr. Sarah khan">Dr. Sarah khan (Cardiologist)</option>
+                            <option value="Dr. Taniya Shaikh">Dr. Taniya Shaikh (Neurologist)</option>
+                            <option value="Dr. Tooba Shaikh">Dr. Tooba Shaikh (Pediatrician)</option>
+                            <option value="Dr. Ahmed Ali">Dr. Ahmed Ali (Orthopedic Surgeon)</option>
+                            <option value="Dr. Kinaaz Shahzeb">Dr. kinaaz Shahzeb (Dermatologist)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="appointment-date">Date</label>
+                        <input type="date" id="appointment-date" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="appointment-time">Time</label>
+                        <input type="time" id="appointment-time" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-calendar-check"></i> Schedule Appointment
+                        </button>
+                        <button type="button" class="btn btn-secondary nav-link" data-page="dashboard">
+                            <i class="fas fa-times"></i> Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- View Appointments Page -->
+        <section id="view-appointments" class="page">
+            <h2 class="page-title"><i class="fas fa-list-alt"></i> View All Appointments</h2>
+            
+            <div class="table-container">
+                <table id="appointments-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Patient Name</th>
+                            <th>Doctor Name</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="appointments-table-body">
+                        <!-- Appointments will be loaded here via JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2023 MedCare Hospital Management System. All rights reserved.</p>
+            <p>This is a demo application for educational purposes.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Data storage simulation (using localStorage as a substitute for MongoDB)
+        const Storage = {
+            // Patients storage
+            patients: JSON.parse(localStorage.getItem('hospital_patients')) || [],
+            
+            // Appointments storage
+            appointments: JSON.parse(localStorage.getItem('hospital_appointments')) || [],
+            
+            // Save patients to localStorage
+            savePatients: function() {
+                localStorage.setItem('hospital_patients', JSON.stringify(this.patients));
+                updateDashboardCounts();
+                loadPatientsTable();
+                populatePatientDropdown();
+            },
+            
+            // Save appointments to localStorage
+            saveAppointments: function() {
+                localStorage.setItem('hospital_appointments', JSON.stringify(this.appointments));
+                updateDashboardCounts();
+                loadAppointmentsTable();
+            },
+            
+            // Get next patient ID
+            getNextPatientId: function() {
+                if (this.patients.length === 0) return 1;
+                return Math.max(...this.patients.map(p => p.id)) + 1;
+            },
+            
+            // Get next appointment ID
+            getNextAppointmentId: function() {
+                if (this.appointments.length === 0) return 1;
+                return Math.max(...this.appointments.map(a => a.id)) + 1;
+            }
+        };
+
+        // Initialize with sample data if empty
+        function initializeSampleData() {
+            if (Storage.patients.length === 0) {
+                Storage.patients = [
+                    {id: 1, name: "fawad", age: 45, gender: "Male", contact: "555-1234", disease: "Hypertension"},
+                    {id: 2, name: "Sara", age: 32, gender: "Female", contact: "555-5678", disease: "Diabetes"},
+                    {id: 3, name: "Ahmed", age: 58, gender: "Male", contact: "555-9012", disease: "Arthritis"},
+                    {id: 4, name: "Sakeena", age: 29, gender: "Female", contact: "555-3456", disease: "Migraine"}
+                ];
+                Storage.savePatients();
+            }
+            
+            if (Storage.appointments.length === 0) {
+                const today = new Date();
+                const tomorrow = new Date(today);
+                tomorrow.setDate(tomorrow.getDate() + 1);
+                
+                Storage.appointments = [
+                    {id: 1, patientId: 1, patientName: "Taniya", doctorName: "Dr. Taniya", date: formatDate(today), time: "10:00", status: "Scheduled"},
+                    {id: 2, patientId: 2, patientName: "tooba", doctorName: "Dr. Tooba", date: formatDate(today), time: "14:30", status: "Scheduled"},
+                    {id: 3, patientId: 3, patientName: "knaaz", doctorName: "Dr. kinaaz", date: formatDate(tomorrow), time: "11:15", status: "Scheduled"}
+                ];
+                Storage.saveAppointments();
+            }
+        }
+
+        // Helper function to format date as YYYY-MM-DD
+        function formatDate(date) {
+            return date.toISOString().split('T')[0];
+        }
+
+        // Show alert message
+        function showAlert(message, type = 'success') {
+            const alertContainer = document.getElementById('alert-container');
+            alertContainer.innerHTML = `
+                <div class="alert alert-${type}">
+                    ${message}
+                </div>
+            `;
+            alertContainer.style.display = 'block';
+            
+            // Hide alert after 5 seconds
+            setTimeout(() => {
+                alertContainer.style.display = 'none';
+            }, 5000);
+        }
+
+        // Update dashboard counts
+        function updateDashboardCounts() {
+            document.getElementById('total-patients').textContent = Storage.patients.length;
+            document.getElementById('total-appointments').textContent = Storage.appointments.length;
+        }
+
+        // Page navigation
+        function setupNavigation() {
+            const navLinks = document.querySelectorAll('.nav-link');
+            const pages = document.querySelectorAll('.page');
+            
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const targetPage = link.getAttribute('data-page');
+                    
+                    // Update active nav link
+                    navLinks.forEach(nav => nav.classList.remove('active'));
+                    link.classList.add('active');
+                    
+                    // Show target page
+                    pages.forEach(page => {
+                        page.classList.remove('active');
+                        if (page.id === targetPage) {
+                            page.classList.add('active');
+                        }
+                    });
+                    
+                    // If going to view patients or appointments, reload the tables
+                    if (targetPage === 'view-patients') {
+                        loadPatientsTable();
+                    } else if (targetPage === 'view-appointments') {
+                        loadAppointmentsTable();
+                    }
+                });
+            });
+        }
+
+        // Load patients table
+        function loadPatientsTable() {
+            const tableBody = document.getElementById('patients-table-body');
+            tableBody.innerHTML = '';
+            
+            Storage.patients.forEach(patient => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${patient.id}</td>
+                    <td>${patient.name}</td>
+                    <td>${patient.age}</td>
+                    <td>${patient.gender}</td>
+                    <td>${patient.contact}</td>
+                    <td>${patient.disease}</td>
+                    <td class="actions-cell">
+                        <button class="btn btn-primary edit-patient" data-id="${patient.id}">
+                            <i class="fas fa-edit"></i> Edit
+                        </button>
+                        <button class="btn btn-danger delete-patient" data-id="${patient.id}">
+                            <i class="fas fa-trash"></i> Delete
+                        </button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+            
+            // Add event listeners for edit and delete buttons
+            document.querySelectorAll('.edit-patient').forEach(button => {
+                button.addEventListener('click', function() {
+                    const patientId = parseInt(this.getAttribute('data-id'));
+                    editPatient(patientId);
+                });
+            });
+            
+            document.querySelectorAll('.delete-patient').forEach(button => {
+                button.addEventListener('click', function() {
+                    const patientId = parseInt(this.getAttribute('data-id'));
+                    deletePatient(patientId);
+                });
+            });
+        }
+
+        // Edit patient
+        function editPatient(patientId) {
+            const patient = Storage.patients.find(p => p.id === patientId);
+            if (!patient) return;
+            
+            // Fill the add patient form with patient data
+            document.getElementById('patient-name').value = patient.name;
+            document.getElementById('patient-age').value = patient.age;
+            document.getElementById('patient-gender').value = patient.gender;
+            document.getElementById('patient-contact').value = patient.contact;
+            document.getElementById('patient-disease').value = patient.disease;
+            
+            // Change form to edit mode
+            const form = document.getElementById('patient-form');
+            form.dataset.editId = patientId;
+            
+            // Change button text
+            const submitBtn = form.querySelector('button[type="submit"]');
+            submitBtn.innerHTML = '<i class="fas fa-save"></i> Update Patient';
+            
+            // Navigate to add patient page
+            document.querySelector('.nav-link[data-page="add-patient"]').click();
+            
+            showAlert(`Editing patient: ${patient.name}`, 'success');
+        }
+
+        // Delete patient
+        function deletePatient(patientId) {
+            if (confirm('Are you sure you want to delete this patient? This action cannot be undone.')) {
+                // Check if patient has any appointments
+                const hasAppointments = Storage.appointments.some(a => a.patientId === patientId);
+                
+                if (hasAppointments) {
+                    if (!confirm('This patient has scheduled appointments. Deleting the patient will also delete their appointments. Continue?')) {
+                        return;
+                    }
+                    
+                    // Remove patient's appointments
+                    Storage.appointments = Storage.appointments.filter(a => a.patientId !== patientId);
+                    Storage.saveAppointments();
+                }
+                
+                // Remove patient
+                Storage.patients = Storage.patients.filter(p => p.id !== patientId);
+                Storage.savePatients();
+                
+                showAlert('Patient deleted successfully', 'success');
+            }
+        }
+
+        // Populate patient dropdown for appointments
+        function populatePatientDropdown() {
+            const dropdown = document.getElementById('appointment-patient');
+            // Clear existing options except the first one
+            while (dropdown.options.length > 1) {
+                dropdown.remove(1);
+            }
+            
+            // Add patient options
+            Storage.patients.forEach(patient => {
+                const option = document.createElement('option');
+                option.value = patient.id;
+                option.textContent = `${patient.name} (${patient.disease})`;
+                dropdown.appendChild(option);
+            });
+        }
+
+        // Load appointments table
+        function loadAppointmentsTable() {
+            const tableBody = document.getElementById('appointments-table-body');
+            tableBody.innerHTML = '';
+            
+            Storage.appointments.forEach(appointment => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${appointment.id}</td>
+                    <td>${appointment.patientName}</td>
+                    <td>${appointment.doctorName}</td>
+                    <td>${appointment.date}</td>
+                    <td>${appointment.time}</td>
+                    <td><span class="status-badge">${appointment.status}</span></td>
+                    <td class="actions-cell">
+                        <button class="btn btn-primary edit-appointment" data-id="${appointment.id}">
+                            <i class="fas fa-edit"></i> Edit
+                        </button>
+                        <button class="btn btn-danger cancel-appointment" data-id="${appointment.id}">
+                            <i class="fas fa-times"></i> Cancel
+                        </button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+            
+            // Add event listeners for edit and cancel buttons
+            document.querySelectorAll('.edit-appointment').forEach(button => {
+                button.addEventListener('click', function() {
+                    const appointmentId = parseInt(this.getAttribute('data-id'));
+                    editAppointment(appointmentId);
+                });
+            });
+            
+            document.querySelectorAll('.cancel-appointment').forEach(button => {
+                button.addEventListener('click', function() {
+                    const appointmentId = parseInt(this.getAttribute('data-id'));
+                    cancelAppointment(appointmentId);
+                });
+            });
+        }
+
+        // Edit appointment
+        function editAppointment(appointmentId) {
+            const appointment = Storage.appointments.find(a => a.id === appointmentId);
+            if (!appointment) return;
+            
+            // Fill the add appointment form with appointment data
+            document.getElementById('appointment-patient').value = appointment.patientId;
+            document.getElementById('appointment-doctor').value = appointment.doctorName;
+            document.getElementById('appointment-date').value = appointment.date;
+            document.getElementById('appointment-time').value = appointment.time;
+            
+            // Change form to edit mode
+            const form = document.getElementById('appointment-form');
+            form.dataset.editId = appointmentId;
+            
+            // Change button text
+            const submitBtn = form.querySelector('button[type="submit"]');
+            submitBtn.innerHTML = '<i class="fas fa-save"></i> Update Appointment';
+            
+            // Navigate to add appointment page
+            document.querySelector('.nav-link[data-page="add-appointment"]').click();
+            
+            showAlert(`Editing appointment for: ${appointment.patientName}`, 'success');
+        }
+
+        // Cancel appointment
+        function cancelAppointment(appointmentId) {
+            if (confirm('Are you sure you want to cancel this appointment?')) {
+                const appointmentIndex = Storage.appointments.findIndex(a => a.id === appointmentId);
+                if (appointmentIndex !== -1) {
+                    Storage.appointments[appointmentIndex].status = 'Cancelled';
+                    Storage.saveAppointments();
+                    showAlert('Appointment cancelled successfully', 'success');
+                }
+            }
+        }
+
+        // Patient form submission
+        document.getElementById('patient-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('patient-name').value;
+            const age = document.getElementById('patient-age').value;
+            const gender = document.getElementById('patient-gender').value;
+            const contact = document.getElementById('patient-contact').value;
+            const disease = document.getElementById('patient-disease').value;
+            
+            // Check if we're editing or adding new
+            const isEdit = this.dataset.editId;
+            
+            if (isEdit) {
+                // Update existing patient
+                const patientId = parseInt(isEdit);
+                const patientIndex = Storage.patients.findIndex(p => p.id === patientId);
+                
+                if (patientIndex !== -1) {
+                    Storage.patients[patientIndex] = {
+                        id: patientId,
+                        name, age, gender, contact, disease
+                    };
+                    Storage.savePatients();
+                    
+                    // Reset form
+                    delete this.dataset.editId;
+                    const submitBtn = this.querySelector('button[type="submit"]');
+                    submitBtn.innerHTML = '<i class="fas fa-save"></i> Save Patient';
+                    
+                    showAlert('Patient updated successfully', 'success');
+                }
+            } else {
+                // Add new patient
+                const newPatient = {
+                    id: Storage.getNextPatientId(),
+                    name,
+                    age: parseInt(age),
+                    gender,
+                    contact,
+                    disease
+                };
+                
+                Storage.patients.push(newPatient);
+                Storage.savePatients();
+                showAlert('Patient added successfully', 'success');
+            }
+            
+            // Reset form
+            this.reset();
+            
+            // Navigate back to dashboard
+            document.querySelector('.nav-link[data-page="dashboard"]').click();
+        });
+
+        // Appointment form submission
+        document.getElementById('appointment-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const patientId = parseInt(document.getElementById('appointment-patient').value);
+            const doctorName = document.getElementById('appointment-doctor').value;
+            const date = document.getElementById('appointment-date').value;
+            const time = document.getElementById('appointment-time').value;
+            
+            // Get patient name
+            const patient = Storage.patients.find(p => p.id === patientId);
+            if (!patient) {
+                showAlert('Please select a valid patient', 'error');
+                return;
+            }
+            
+            // Check if we're editing or adding new
+            const isEdit = this.dataset.editId;
+            
+            if (isEdit) {
+                // Update existing appointment
+                const appointmentId = parseInt(isEdit);
+                const appointmentIndex = Storage.appointments.findIndex(a => a.id === appointmentId);
+                
+                if (appointmentIndex !== -1) {
+                    Storage.appointments[appointmentIndex] = {
+                        id: appointmentId,
+                        patientId,
+                        patientName: patient.name,
+                        doctorName,
+                        date,
+                        time,
+                        status: 'Scheduled'
+                    };
+                    Storage.saveAppointments();
+                    
+                    // Reset form
+                    delete this.dataset.editId;
+                    const submitBtn = this.querySelector('button[type="submit"]');
+                    submitBtn.innerHTML = '<i class="fas fa-calendar-check"></i> Schedule Appointment';
+                    
+                    showAlert('Appointment updated successfully', 'success');
+                }
+            } else {
+                // Add new appointment
+                const newAppointment = {
+                    id: Storage.getNextAppointmentId(),
+                    patientId,
+                    patientName: patient.name,
+                    doctorName,
+                    date,
+                    time,
+                    status: 'Scheduled'
+                };
+                
+                Storage.appointments.push(newAppointment);
+                Storage.saveAppointments();
+                showAlert('Appointment scheduled successfully', 'success');
+            }
+            
+            // Reset form
+            this.reset();
+            
+            // Navigate back to dashboard
+            document.querySelector('.nav-link[data-page="dashboard"]').click();
+        });
+
+        // Initialize the application
+        function initApp() {
+            initializeSampleData();
+            updateDashboardCounts();
+            setupNavigation();
+            loadPatientsTable();
+            populatePatientDropdown();
+            loadAppointmentsTable();
+            
+            // Set minimum date for appointment to today
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('appointment-date').min = today;
+            
+            // Show welcome message
+            setTimeout(() => {
+                showAlert('Welcome to MedCare Hospital Management System!', 'success');
+            }, 500);
+        }
+
+        // Start the application when the page loads
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
